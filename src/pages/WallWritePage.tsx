@@ -12,12 +12,13 @@ import { useToast } from '../components/ui/Toast'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useI18n } from '../hooks/useI18n'
 import { errorKey } from '../services/errors'
+import { ensureSession } from '../services/session'
 import { postWallTreasure } from '../services/wall'
 import type { ChestStyle } from '../types'
 
 type Field = 'recipientName' | 'senderName' | 'message' | 'clue'
 
-/** Signed-in only (see router). The author stays anonymous to other users. */
+/** Anyone can write; the writer stays anonymous (an anonymous session owns the treasure). */
 export default function WallWritePage() {
   const { t } = useI18n()
   const toast = useToast()
@@ -50,6 +51,7 @@ export default function WallWritePage() {
 
     setBusy(true)
     try {
+      await ensureSession()
       const id = await postWallTreasure({
         recipientName: to,
         senderName: check.value.senderName,
@@ -67,7 +69,7 @@ export default function WallWritePage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 pb-10 sm:px-6">
-      <Link to="/wall" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-gold-light">
+      <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-gold-light">
         <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         {t('wall.backToWall')}
       </Link>

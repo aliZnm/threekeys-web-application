@@ -55,10 +55,11 @@ function userJson(row) {
     id: row.id,
     aud: 'authenticated',
     role: 'authenticated',
-    email: row.email,
-    app_metadata: { provider: 'email', providers: ['email'] },
+    email: row.email ?? '',
+    is_anonymous: !row.email,
+    app_metadata: row.email ? { provider: 'email', providers: ['email'] } : { provider: 'anonymous', providers: ['anonymous'] },
     user_metadata: row.raw_user_meta_data ?? {},
-    identities: [{ id: row.id, user_id: row.id, provider: 'email', identity_data: { email: row.email } }],
+    identities: row.email ? [{ id: row.id, user_id: row.id, provider: 'email', identity_data: { email: row.email } }] : [],
     created_at: row.created_at,
     email_confirmed_at: row.created_at,
   }
@@ -66,7 +67,7 @@ function userJson(row) {
 function session(row) {
   const exp = Math.floor(Date.now() / 1000) + 3600
   return {
-    access_token: sign({ sub: row.id, role: 'authenticated', aud: 'authenticated', email: row.email, exp }),
+    access_token: sign({ sub: row.id, role: 'authenticated', aud: 'authenticated', email: row.email ?? '', is_anonymous: !row.email, exp }),
     token_type: 'bearer',
     expires_in: 3600,
     expires_at: exp,
@@ -99,6 +100,12 @@ const readBody = (req) =>
 async function auth(req, res, path, body) {
   const json = body.length ? JSON.parse(body.toString()) : {}
   const hash = (p) => scryptSync(p, 'salt', 32).toString('hex')
+  if (path === '/signup' && req.method === 'POST' && !json.email && !json.phone) {
+    // Anonymous sign-in, as supabase.auth.signInAnonymously() sends it.
+    if (process.env.ANON_DISABLED) return send(res, 422, { code: 'anonymous_provider_disabled', msg: 'Anonymous sign-ins are disabled' })
+    const { rows } = await pool.query(`insert into auth.users (email, raw_user_meta_data) values (null, '{}') returning *`)
+    return send(res, 200, session(rows[0]))
+  }
   if (path === '/signup' && req.method === 'POST') {
     if (!json.password || json.password.length < 8) return send(res, 422, { code: 'weak_password', msg: 'Password should be at least 8 characters' })
     try {

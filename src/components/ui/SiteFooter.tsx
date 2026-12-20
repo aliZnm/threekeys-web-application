@@ -12,7 +12,6 @@ export function SiteFooter() {
           <span>{t('footer.madeWith')}</span>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
-          <Link className="hover:text-gold-light" to="/demo">{t('footer.demo')}</Link>
           <Link className="hover:text-gold-light" to="/guidelines">{t('footer.guidelines')}</Link>
           <Link className="hover:text-gold-light" to="/privacy">{t('footer.privacy')}</Link>
           <Link className="hover:text-gold-light" to="/terms">{t('footer.terms')}</Link>

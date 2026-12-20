@@ -13,7 +13,6 @@ import './styles/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
-import { AuthProvider } from './hooks/useAuth'
 import { I18nProvider } from './hooks/useI18n'
 import { ToastProvider } from './components/ui/Toast'
 import { router } from './router'
@@ -21,11 +20,9 @@ import { router } from './router'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <AuthProvider>
-        <ToastProvider>
-          <RouterProvider router={router} />
-        </ToastProvider>
-      </AuthProvider>
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </I18nProvider>
   </StrictMode>,
 )

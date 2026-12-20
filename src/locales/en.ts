@@ -223,6 +223,11 @@ const en = {
     keysLabel: 'Golden keys remaining: {count} of 3',
   },
   wall: {
+    removed: 'Thanks for reporting. This treasure has been removed.',
+    share: 'Share this treasure',
+    shareText: 'Someone left a secret for {name} on ThreeKeys. Can you guess who wrote it?',
+    hero: 'Three keys. One secret. Can you unlock it?',
+    anonNote: 'No sign-up needed. Your three keys are saved in this browser.',
     title: 'Treasure Wall',
     subtitle: 'Secret messages from everyone. Open any chest, read it, and use your own three keys to guess who wrote it.',
     write: 'Write a treasure',
@@ -261,7 +266,7 @@ const en = {
   },
   report: {
     title: 'Report this message',
-    body: 'Reports are reviewed by moderators. The sender is not told who reported them.',
+    body: 'A treasure is removed automatically once 3 different people report it. Nobody is told who reported it.',
     reason: 'Reason',
     harassment: 'Harassment or bullying',
     threat: 'Threats or violence',
@@ -273,7 +278,7 @@ const en = {
     other: 'Something else',
     details: 'Details',
     submit: 'Send report',
-    done: 'Thank you. Our moderators will review this report.',
+    done: 'Thank you. If 3 different people report this treasure, it is removed automatically.',
     alsoDelete: 'Also delete this treasure from my room',
   },
   share: {
@@ -368,6 +373,7 @@ const en = {
     email_rate_limited: 'Too many emails were sent in a short time. Please wait a while and try again.',
     email_send_failed: 'We could not send the confirmation email. Please try again later.',
     signup_disabled: 'New sign-ups are turned off right now.',
+    anonymous_disabled: 'The site is not fully set up yet: anonymous sign-ins are turned off in Supabase.',
     signup_failed: 'Your account could not be created. Please try again later.',
     backend: 'The ThreeKeys backend is not configured yet. Add your Supabase keys to .env (see README).',
     invalid_credentials: 'Incorrect email or password.',

@@ -5,6 +5,8 @@ project_id = "threekeys"
 [auth]
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
+# The wall has no accounts: each visitor gets an anonymous session that holds their keys.
+enable_anonymous_sign_ins = true
 
 [auth.external.google]
 enabled = false

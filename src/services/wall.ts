@@ -62,11 +62,13 @@ export async function deleteWallTreasure(id: string): Promise<void> {
   if (error) throw toAppError(error)
 }
 
-export async function reportWallTreasure(id: string, reason: ReportReason, details: string): Promise<void> {
-  const { error } = await requireSupabase().rpc('report_public_treasure', {
+/** Resolves to true when this report was the third and removed the treasure. */
+export async function reportWallTreasure(id: string, reason: ReportReason, details: string): Promise<boolean> {
+  const { data, error } = await requireSupabase().rpc('report_public_treasure', {
     p_id: id,
     p_reason: reason,
     p_details: details.trim() || null,
   })
   if (error) throw toAppError(error)
+  return Boolean((data as { removed?: boolean } | null)?.removed)
 }

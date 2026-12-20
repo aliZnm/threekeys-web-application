@@ -1,7 +1,13 @@
 import { afterAll, describe, expect, it } from 'vitest'
-import { admin, asAnon, asUser, closePool, createUser, expectPgError } from './helpers'
+import { admin, asAnon, asUser, closePool, expectPgError } from './helpers'
 
 afterAll(closePool)
+
+/** A Supabase anonymous session: an auth user with no email and no profile. */
+async function createUser() {
+  const res = await admin<{ id: string }>(`insert into auth.users (email, raw_user_meta_data) values (null, '{}') returning id`)
+  return { id: res.rows[0].id }
+}
 
 type GuessRes = { result: string; attempts_remaining: number; sender_name?: string }
 
@@ -26,7 +32,7 @@ async function read(userId: string | null, id: string) {
 }
 
 describe('public wall: posting', () => {
-  it('lets a signed-in user post and stores the name only in the secrets table', async () => {
+  it('lets an anonymous session post and stores the name only in the secrets table', async () => {
     const a = await createUser()
     const id = await post(a.id, { to: '  Sara   from class ', sender: 'Omar  Ali', message: 'You are kind', clue: 'Same bus' })
     const t = await admin(`select * from public.public_treasures where id = $1`, [id])
@@ -36,7 +42,7 @@ describe('public wall: posting', () => {
     expect(s.rows[0]).toEqual({ sender_name: 'Omar Ali', normalized_sender_name: 'omar ali' })
   })
 
-  it('rejects anonymous posting', async () => {
+  it('rejects requests with no session at all', async () => {
     await expectPgError(asAnon(`select public.post_public_treasure('Sara', 'Omar', 'hi')`), /permission denied/)
   })
 
@@ -60,7 +66,7 @@ describe('public wall: posting', () => {
     await expectPgError(post(a.id), 'rate_limited')
   })
 
-  it('refuses authors blocked by moderators', async () => {
+  it('refuses blocked sessions', async () => {
     const a = await createUser()
     await admin(`insert into public.sender_blocks (sender_fingerprint, reason) values ($1, 'test')`, [`user:${a.id}`])
     await expectPgError(post(a.id), 'submission_rejected')
@@ -146,7 +152,7 @@ describe('public wall: guessing (three keys per viewer)', () => {
     expect(await wallGuess(noor.id, id, 'omar')).toMatchObject({ result: 'correct', sender_name: 'Omar' })
   })
 
-  it('does not let the author guess, or anonymous visitors', async () => {
+  it('does not let the author guess, or requests with no session', async () => {
     const a = await createUser()
     const id = await post(a.id)
     await expectPgError(wallGuess(a.id, id, 'Omar'), 'own_treasure')
@@ -183,7 +189,7 @@ describe('public wall: guessing (three keys per viewer)', () => {
   })
 })
 
-describe('public wall: delete, report and moderation', () => {
+describe('public wall: delete and community reports', () => {
   it('lets only the author delete', async () => {
     const a = await createUser()
     const other = await createUser()
@@ -193,32 +199,48 @@ describe('public wall: delete, report and moderation', () => {
     expect(await read(null, id)).toBeUndefined()
   })
 
-  it('reports reach moderators without names; removing and blocking work', async () => {
+  it('removes a treasure once 3 different people report it', async () => {
     const a = await createUser()
-    const id = await post(a.id, { to: 'Victim', sender: 'Bully Name', message: 'mean words' })
-    const reporter = await createUser()
-    await asUser(reporter.id, `select public.report_public_treasure($1, 'harassment', 'not nice')`, [id])
-
-    const mod = await createUser()
-    await admin(`insert into public.moderators (user_id) values ($1)`, [mod.id])
-    const list = await asUser(mod.id, `select * from public.moderation_list_reports('open', 100, 0)`)
-    const report = list.rows.find((r) => r.message_id === id)!
-    expect(report).toMatchObject({ reason: 'harassment', message_exists: true })
-    expect(report.message_snapshot).toContain('mean words')
-    expect(JSON.stringify(list.rows)).not.toContain('Bully Name')
-
-    await asUser(mod.id, `select public.moderation_resolve_report($1, 'block_sender')`, [report.id])
+    const id = await post(a.id, { message: 'mean words' })
+    const [r1, r2, r3] = [await createUser(), await createUser(), await createUser()]
+    const report = async (uid: string) =>
+      (await asUser<{ r: { removed: boolean } }>(uid, `select public.report_public_treasure($1, 'harassment', 'not nice') as r`, [id])).rows[0].r
+    expect(await report(r1.id)).toEqual({ removed: false })
+    // reporting twice counts once
+    expect(await report(r1.id)).toEqual({ removed: false })
+    expect(await report(r2.id)).toEqual({ removed: false })
+    expect(await read(null, id)).toBeDefined()
+    expect(await report(r3.id)).toEqual({ removed: true })
     expect(await read(null, id)).toBeUndefined()
-    await expectPgError(post(a.id), 'submission_rejected')
   })
 
-  it('deleting an account removes its treasures and its keys', async () => {
+  it('counts simultaneous reports correctly and keeps reports private', async () => {
+    const a = await createUser()
+    const id = await post(a.id)
+    const reporters = await Promise.all(Array.from({ length: 5 }, () => createUser()))
+    const results = await Promise.allSettled(
+      reporters.map((r) => asUser(r.id, `select public.report_public_treasure($1, 'spam') as r`, [id])),
+    )
+    const removed = results.filter((r) => r.status === 'fulfilled' && r.value.rows[0].r.removed).length
+    expect(removed).toBe(1) // the third report removes it; later ones find nothing
+    expect(await read(null, id)).toBeUndefined()
+    await expectPgError(asUser(reporters[0].id, `select * from public.wall_reports`), /permission denied/)
+    await expectPgError(asAnon(`select * from public.wall_reports`), /permission denied/)
+  })
+
+  it('does not let authors report their own treasure', async () => {
+    const a = await createUser()
+    const id = await post(a.id)
+    await expectPgError(asUser(a.id, `select public.report_public_treasure($1, 'spam')`, [id]), 'own_treasure')
+  })
+
+  it('removing a session removes its treasures and its keys', async () => {
     const a = await createUser()
     const id = await post(a.id)
     const v = await createUser()
     const theirs = await post(v.id)
     await wallGuess(v.id, id, 'nope')
-    await asUser(v.id, `select public.delete_my_account()`)
+    await admin(`delete from auth.users where id = $1`, [v.id])
     expect(await read(null, theirs)).toBeUndefined()
     const left = await admin(`select count(*)::int as n from public.public_treasure_guesses where user_id = $1`, [v.id])
     expect(left.rows[0].n).toBe(0)

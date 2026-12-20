@@ -26,7 +26,7 @@ export function Logo({ to = '/' }: { to?: string }) {
   return (
     <Link to={to} className="group inline-flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label="ThreeKeys">
       <LogoMark className="h-8 w-8 transition-transform duration-300 group-hover:-rotate-6" />
-      <span className="hidden font-display text-2xl font-semibold tracking-wide text-gold-light min-[360px]:inline" dir="ltr">
+      <span className="font-display text-xl font-semibold tracking-wide text-gold-light min-[360px]:text-2xl" dir="ltr">
         Three<span className="text-gold">Keys</span>
       </span>
     </Link>

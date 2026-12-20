@@ -36,6 +36,7 @@ export function toAppError(err: unknown): AppError {
   if (msg.includes('jwt expired') || msg.includes('refresh token')) return new AppError('session_expired')
   if (msg.includes('over_email_send_rate_limit') || msg.includes('email rate limit')) return new AppError('email_rate_limited')
   if (msg.includes('error sending') && msg.includes('email')) return new AppError('email_send_failed')
+  if (msg.includes('anonymous_provider_disabled') || msg.includes('anonymous sign-ins are disabled')) return new AppError('anonymous_disabled')
   if (msg.includes('database error saving new user')) return new AppError('signup_failed')
   if (e?.name === 'TypeError' && msg.includes('fetch')) return new AppError('network')
   if (msg.includes('failed to fetch') || msg.includes('networkerror')) return new AppError('network')

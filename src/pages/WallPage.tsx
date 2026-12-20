@@ -75,8 +75,10 @@ export default function WallPage() {
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
       <header className="flex flex-col items-center gap-4 pt-2 text-center sm:flex-row sm:items-end sm:justify-between sm:text-start">
         <div className="min-w-0">
-          <h1 className="font-display text-5xl font-semibold text-parchment">{t('wall.title')}</h1>
+          <p className="text-sm uppercase tracking-[0.2em] text-gold/80 rtl:tracking-normal">{t('wall.hero')}</p>
+          <h1 className="mt-1 font-display text-5xl font-semibold text-parchment">{t('wall.title')}</h1>
           <p className="mt-2 max-w-2xl text-muted">{t('wall.subtitle')}</p>
+          <p className="mt-1 text-xs text-muted/80">{t('wall.anonNote')}</p>
         </div>
         <Link to="/wall/new" className="btn-gold shrink-0">
           <Feather className="h-4 w-4" aria-hidden />

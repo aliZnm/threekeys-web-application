@@ -17,8 +17,6 @@ export const env = {
   supabaseUrl: supabaseOrigin(import.meta.env.VITE_SUPABASE_URL),
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '',
   siteUrl: trimSlash(import.meta.env.VITE_SITE_URL?.trim() || (typeof window !== 'undefined' ? window.location.origin : '')),
-  googleAuth: import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true',
-  turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ?? '',
 }
 
 export const isBackendConfigured =

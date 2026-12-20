@@ -1,25 +1,24 @@
-import { ArrowLeft, Feather, Flag, KeyRound, Trash2 } from 'lucide-react'
+import { ArrowLeft, Feather, Flag, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ReportDialog } from '../components/ReportDialog'
 import { TreasureExperience, type ExperienceTreasure, type TreasureEngine } from '../components/TreasureExperience'
 import { Dialog } from '../components/ui/Dialog'
-import { KeyRow } from '../components/ui/KeyRow'
+import { ShareButtons } from '../components/ui/ShareButtons'
 import { Notice } from '../components/ui/Notice'
 import { PageLoader, Spinner } from '../components/ui/Spinner'
 import { useToast } from '../components/ui/Toast'
-import { useAuth } from '../hooks/useAuth'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useI18n } from '../hooks/useI18n'
-import { isBackendConfigured } from '../lib/env'
+import { env, isBackendConfigured } from '../lib/env'
 import { errorKey } from '../services/errors'
+import { ensureSession } from '../services/session'
 import { deleteWallTreasure, getWallTreasure, guessWallTreasure, openWallTreasure, reportWallTreasure } from '../services/wall'
 import type { WallTreasure } from '../types'
 
 export default function WallTreasurePage() {
   const { id = '' } = useParams()
   const { t, formatNumber } = useI18n()
-  const { user, loading: authLoading } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
   const [treasure, setTreasure] = useState<WallTreasure | null>(null)
@@ -30,9 +29,8 @@ export default function WallTreasurePage() {
   const [deleting, setDeleting] = useState(false)
   useDocumentTitle(treasure ? t('wall.forName', { name: treasure.recipient_name }) : t('wall.title'))
 
-  // Wait for auth so the viewer's own keys (or authorship) come back with the treasure.
+  // Returning visitors' saved session is sent automatically, so their own keys come back.
   useEffect(() => {
-    if (authLoading) return
     if (!isBackendConfigured) {
       setErrorText(t('errors.backend'))
       setState('error')
@@ -54,18 +52,22 @@ export default function WallTreasurePage() {
     return () => {
       active = false
     }
-  }, [id, t, authLoading, user?.id])
+  }, [id, t])
 
   const engine = useMemo<TreasureEngine>(
     () => ({
       open: async () => {
-        if (user) await openWallTreasure(id)
+        await ensureSession()
+        await openWallTreasure(id)
       },
-      guess: (value) => guessWallTreasure(id, value),
+      guess: async (value) => {
+        await ensureSession()
+        return guessWallTreasure(id, value)
+      },
       // The name of a solved treasure is already part of the viewer's data.
       reveal: async () => treasure?.revealed_name ?? '',
     }),
-    [id, user, treasure?.revealed_name],
+    [id, treasure?.revealed_name],
   )
 
   const experience = useMemo<ExperienceTreasure | null>(() => {
@@ -81,9 +83,14 @@ export default function WallTreasurePage() {
     }
   }, [treasure])
 
+  const onRemoved = useCallback(() => {
+    toast(t('wall.removed'))
+    navigate('/', { replace: true })
+  }, [navigate, t, toast])
+
   const onDeleted = useCallback(() => {
     toast(t('open.deleted'))
-    navigate('/wall', { replace: true })
+    navigate('/', { replace: true })
   }, [navigate, t, toast])
 
   const confirmDelete = async () => {
@@ -97,17 +104,16 @@ export default function WallTreasurePage() {
     }
   }
 
-  if (state === 'loading' || authLoading) return <PageLoader />
+  if (state === 'loading') return <PageLoader />
   if (state !== 'ready' || !treasure || !experience) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <Notice tone="error">{state === 'error' ? errorText : t('open.notFound')}</Notice>
-        <Link to="/wall" className="btn-ghost mt-6">{t('wall.backToWall')}</Link>
+        <Link to="/" className="btn-ghost mt-6">{t('wall.backToWall')}</Link>
       </div>
     )
   }
 
-  const next = encodeURIComponent(`/wall/${id}`)
   let guessOverride: ReactNode = undefined
   if (treasure.is_mine) {
     guessOverride = (
@@ -119,41 +125,31 @@ export default function WallTreasurePage() {
         <p className="mt-4 text-sm text-muted">{t('wall.authorStats', { count: formatNumber(treasure.solved_count) })}</p>
       </div>
     )
-  } else if (!user) {
-    guessOverride = (
-      <div className="text-center">
-        <h2 className="text-3xl font-semibold text-gold-light">{t('wall.signInTitle')}</h2>
-        <KeyRow remaining={3} className="mt-5" />
-        <p className="mx-auto mt-4 max-w-md text-sm text-muted">{t('wall.signInBody')}</p>
-        <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
-          <Link to={`/login?next=${next}`} className="btn-gold">
-            <KeyRound className="h-4 w-4" aria-hidden />
-            {t('wall.signInButton')}
-          </Link>
-          <Link to="/register" className="btn-ghost">{t('wall.createAccount')}</Link>
-        </div>
-      </div>
-    )
   }
+  const shareUrl = `${env.siteUrl}/wall/${id}`
 
   return (
     <div className="pb-6">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <Link to="/wall" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-gold-light">
+        <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-gold-light">
           <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           {t('wall.backToWall')}
         </Link>
       </div>
       <TreasureExperience
-        key={`${id}-${user?.id ?? 'guest'}`}
+        key={id}
         treasure={experience}
         engine={engine}
         title={t('wall.someoneFor', { name: treasure.recipient_name })}
         parchmentHeading={t('wall.forName', { name: treasure.recipient_name })}
         guessOverride={guessOverride}
-        renderActions={() =>
-          user ? (
-            <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-2" role="group" aria-label={t('open.actions')}>
+        renderActions={() => (
+          <div className="mx-auto max-w-2xl space-y-5">
+            <div className="text-center">
+              <p className="text-sm text-muted">{t('wall.share')}</p>
+              <ShareButtons className="mt-2 justify-center" text={t('wall.shareText', { name: treasure.recipient_name })} url={shareUrl} />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label={t('open.actions')}>
               {treasure.is_mine ? (
                 <button type="button" className="btn-quiet hover:text-danger" onClick={() => setDeleteOpen(true)}>
                   <Trash2 className="h-4 w-4" aria-hidden />
@@ -166,11 +162,19 @@ export default function WallTreasurePage() {
                 </button>
               )}
             </div>
-          ) : null
-        }
+          </div>
+        )}
       />
 
-      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} onReport={(reason, details) => reportWallTreasure(id, reason, details)} />
+      <ReportDialog
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        onReport={async (reason, details) => {
+          await ensureSession()
+          return reportWallTreasure(id, reason, details)
+        }}
+        onRemoved={onRemoved}
+      />
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} title={t('open.delete')}>
         <p className="text-ink/90">{t('wall.deleteConfirm')}</p>
         <div className="mt-6 flex gap-2">
