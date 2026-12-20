@@ -12,7 +12,7 @@ import { signIn, signInWithGoogle } from '../services/auth'
 import { errorKey } from '../services/errors'
 
 function safeNext(next: string | null) {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/room'
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/wall'
 }
 
 export default function LoginPage() {

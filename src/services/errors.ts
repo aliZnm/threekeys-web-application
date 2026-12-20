@@ -15,7 +15,7 @@ const KNOWN = [
   'rate_limited', 'duplicate', 'submission_rejected', 'too_many_links', 'captcha_failed', 'invalid_senderName',
   'invalid_message', 'invalid_clue', 'invalid_guess', 'already_solved', 'no_attempts_left', 'not_found', 'forbidden',
   'not_authenticated', 'invalid_credentials', 'email_not_confirmed', 'user_already_exists', 'weak_password',
-  'invalid_email', 'session_expired',
+  'invalid_email', 'session_expired', 'invalid_recipient_name', 'invalid_sender_name', 'own_treasure',
 ] as const
 
 /** Normalises Supabase/Postgres/Fetch errors into an AppError code. */

@@ -2,11 +2,22 @@
 
 **Three keys. One secret. Can you unlock it?**
 
-ThreeKeys is an anonymous messaging site. Each person gets a public link
-(`/u/username`). Anyone can send them a message, and it arrives in an animated
-3D treasure chest. The recipient has **three keys**, which means three tries, to
-guess who sent it. A correct guess shows the sender's name. After three wrong
-guesses the name stays hidden for good. The message itself can always be read.
+ThreeKeys is an anonymous messaging site where secrets arrive in animated 3D
+treasure chests, and readers get **three golden keys** (three tries) to guess
+who wrote them. A correct guess shows the sender's name. After three wrong
+guesses the name stays hidden from that person for good. The message itself
+can always be read.
+
+There are two ways to use it:
+
+- **The Treasure Wall** (`/wall`, the main experience). Signed-in users write a
+  treasure addressed "To: [any name]". Every treasure appears on the public
+  wall. Anyone can open and read them, and **every signed-in person gets their
+  own three keys** per treasure. Whoever guesses right sees the name, just for
+  them. Visitors can search the wall by name.
+- **Private treasures** (`/u/username`). Each person also has a personal link.
+  Messages sent there go only to that person's Treasure Room, and only they
+  can read and guess them.
 
 - Frontend: React 19, Vite, TypeScript, Tailwind CSS v4, React Router,
   Three.js / React Three Fiber / drei, GSAP and Lucide icons.
@@ -48,6 +59,22 @@ The browser never receives the sender's name, its normalised form, a hash of it
 or anything else it could be worked out from, until a guess is correct. Keys are
 counted in the database, so a reload, a second tab or a direct API call cannot
 get keys back.
+
+### The Treasure Wall
+
+| Step | Where it happens |
+| --- | --- |
+| A signed-in user fills in "Who is it for?", their name, the message, a clue (optional) and a chest | `WallWritePage` → `post_public_treasure` (same cleaning, link limit, rate limits and duplicate checks as private treasures, per author) |
+| Everyone browses `/wall` and can search by the "To" name. Cards show the viewer's own progress | `WallPage` → `list_public_treasures` |
+| Anyone reads a treasure. Signed-in viewers open it, which creates their three keys | `WallTreasurePage` → `get_public_treasure`, `open_public_treasure` |
+| Each guess uses one of **that viewer's** keys and reveals the name only to them | `guess_public_treasure` (row lock per treasure and viewer) |
+| The author sees their own treasure, can delete it, and cannot guess it | `delete_my_public_treasure` |
+| Any signed-in user can report a treasure. Moderators can remove it and block the author from posting | `report_public_treasure`, moderation functions |
+
+The wall uses its own tables (`public_treasures`, `public_treasure_secrets`,
+`public_treasure_guesses`) with RLS on and **no grants to client roles**.
+Everything goes through the functions above, which never return the sender
+name or the author, except the name to someone who guessed it or to the author.
 
 ### Name matching
 
@@ -158,8 +185,12 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
-Alternatively, paste the three files in `supabase/migrations/` into the SQL
-editor, in filename order.
+Alternatively, paste the files in `supabase/migrations/` into the SQL
+editor, **in filename order**: schema, security, functions, then
+`20261220000001_public_wall.sql` (the Treasure Wall). Each must say
+**Success** before you run the next. If the app later reports
+"Could not find the function … in the schema cache", run
+`notify pgrst, 'reload schema';` in the SQL editor.
 
 ### 3. Configure Auth
 
@@ -300,6 +331,10 @@ applies the real migrations. If you already have a database, set
 
 What the suites cover:
 
+- **Treasure Wall:** names hidden from everyone but the guesser and the author,
+  separate three keys per person (10 simultaneous guesses use exactly 3),
+  search treated as plain text, authors can't guess, validation, rate limits,
+  blocking, reports and moderation, account deletion.
 - **Guessing:** a correct guess reveals the name. A wrong guess uses one key.
   The third wrong guess buries the name. No guessing after solved or failed. Only
   the owner can guess. Name matching follows the rules above, with no fuzzy
@@ -368,6 +403,16 @@ ANON_KEY=<printed key> npm run e2e -- http://localhost:4174 http://localhost:543
 - another user getting "not found" on someone else's chest
 - pausing the inbox, deleting a treasure, the share-card preview and account
   deletion
+
+`wall-e2e.cjs` tests the Treasure Wall the same way: writing a treasure,
+visitors reading without names, search, sign-in to guess, a wrong guess that
+survives a reload, a correct guess revealed only to that person, a third person
+still having all three keys, reporting, Arabic layout, no sideways scrolling
+from 320 to 1280 px, and deleting:
+
+```bash
+node scripts/e2e/wall-e2e.cjs http://localhost:4174 postgres://postgres@127.0.0.1:54329/postgres e2e-wall-shots
+```
 
 Responsive sweep (5 widths × 2 languages; fails on horizontal overflow or
 wrong text direction):

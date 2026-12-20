@@ -19,6 +19,9 @@ const ModerationPage = lazy(() => import('./pages/ModerationPage'))
 const PrivacyPage = lazy(() => import('./pages/legal/PrivacyPage'))
 const TermsPage = lazy(() => import('./pages/legal/TermsPage'))
 const GuidelinesPage = lazy(() => import('./pages/legal/GuidelinesPage'))
+const WallPage = lazy(() => import('./pages/WallPage'))
+const WallWritePage = lazy(() => import('./pages/WallWritePage'))
+const WallTreasurePage = lazy(() => import('./pages/WallTreasurePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export const router = createBrowserRouter([
@@ -31,6 +34,8 @@ export const router = createBrowserRouter([
       { path: '/register', element: <RegisterPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/wall', element: <WallPage /> },
+      { path: '/wall/:id', element: <WallTreasurePage /> },
       { path: '/u/:username', element: <PublicProfilePage /> },
       { path: '/u/:username/sent', element: <SentPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
@@ -43,6 +48,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          { path: '/wall/new', element: <WallWritePage /> },
           { path: '/room', element: <TreasureRoomPage /> },
           { path: '/room/:id', element: <OpenTreasurePage /> },
           { path: '/settings', element: <SettingsPage /> },

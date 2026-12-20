@@ -10,8 +10,8 @@ const { join } = require('node:path')
 const [, , APP = 'http://localhost:4173', OUT = 'screenshots', EMAIL, PASSWORD] = process.argv
 const WIDTHS = [320, 375, 390, 768, 1280]
 const LOCALES = ['en', 'ar']
-const PUBLIC = ['/', '/demo', '/demo?webgl=0', '/login', '/register', '/forgot-password', '/privacy', '/terms', '/guidelines', '/no-such-page']
-const PRIVATE = ['/room', '/settings']
+const PUBLIC = ['/', '/wall', '/demo', '/demo?webgl=0', '/login', '/register', '/forgot-password', '/privacy', '/terms', '/guidelines', '/no-such-page']
+const PRIVATE = ['/room', '/settings', '/wall/new']
 
 mkdirSync(OUT, { recursive: true })
 
@@ -30,7 +30,7 @@ mkdirSync(OUT, { recursive: true })
         await page.locator('input[type=email]').fill(EMAIL)
         await page.locator('input[type=password]').fill(PASSWORD)
         await page.locator('form button[type=submit]').click()
-        await page.waitForURL(/\/room/, { timeout: 10000 })
+        await page.waitForURL(/\/(room|wall)/, { timeout: 10000 })
         paths.push(...PRIVATE)
       }
       for (const path of paths) {

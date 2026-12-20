@@ -12,7 +12,17 @@ import { Spinner } from './ui/Spinner'
 
 const REASONS: ReportReason[] = ['harassment', 'threat', 'hate', 'sexual', 'spam', 'impersonation', 'self_harm', 'other']
 
-export function ReportDialog({ open, onClose, messageId, onDeleted }: { open: boolean; onClose: () => void; messageId: string; onDeleted: () => void }) {
+interface Props {
+  open: boolean
+  onClose: () => void
+  /** A private treasure in the user's own room (can also be deleted). */
+  messageId?: string
+  onDeleted?: () => void
+  /** Custom report action, e.g. for a treasure on the public wall. */
+  onReport?: (reason: ReportReason, details: string) => Promise<void>
+}
+
+export function ReportDialog({ open, onClose, messageId, onDeleted, onReport }: Props) {
   const { t } = useI18n()
   const [reason, setReason] = useState<ReportReason>('harassment')
   const [details, setDetails] = useState('')
@@ -26,10 +36,11 @@ export function ReportDialog({ open, onClose, messageId, onDeleted }: { open: bo
     setBusy(true)
     setError(null)
     try {
-      await reportTreasure(messageId, reason, details)
-      if (alsoDelete) {
+      if (onReport) await onReport(reason, details)
+      else if (messageId) await reportTreasure(messageId, reason, details)
+      if (alsoDelete && messageId) {
         await deleteTreasure(messageId)
-        onDeleted()
+        onDeleted?.()
         return
       }
       setDone(true)
@@ -62,10 +73,12 @@ export function ReportDialog({ open, onClose, messageId, onDeleted }: { open: bo
             </div>
           </fieldset>
           <TextArea label={t('report.details')} value={details} onChange={(e) => setDetails(e.target.value)} max={LIMITS.reportDetails} maxLength={LIMITS.reportDetails} rows={3} optional dir="auto" />
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" checked={alsoDelete} onChange={(e) => setAlsoDelete(e.target.checked)} className="h-5 w-5 accent-[#d4af37]" />
-            {t('report.alsoDelete')}
-          </label>
+          {messageId && !onReport && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <input type="checkbox" checked={alsoDelete} onChange={(e) => setAlsoDelete(e.target.checked)} className="h-5 w-5 accent-[#d4af37]" />
+              {t('report.alsoDelete')}
+            </label>
+          )}
           {error && <Notice tone="error">{error}</Notice>}
           <button type="submit" className="btn-gold w-full" disabled={busy}>
             {busy && <Spinner />}

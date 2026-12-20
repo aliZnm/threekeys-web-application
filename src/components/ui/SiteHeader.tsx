@@ -1,4 +1,4 @@
-import { LogOut, Settings, Shield } from 'lucide-react'
+import { Castle, LogOut, Settings, Shield } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
@@ -31,6 +31,12 @@ export function SiteHeader({ isModerator = false }: { isModerator?: boolean }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-4 min-[360px]:px-4 sm:gap-3 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-0.5 min-[360px]:gap-1.5 sm:gap-2" aria-label="Main">
+          <Link to="/wall" className="hidden min-h-11 items-center rounded-full px-3 text-sm text-ink/85 hover:text-gold-light sm:inline-flex">
+            {t('nav.wall')}
+          </Link>
+          <Link to="/wall" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-gold-light sm:hidden" aria-label={t('nav.wall')} title={t('nav.wall')}>
+            <Castle className="h-5 w-5" aria-hidden />
+          </Link>
           {user && profile ? (
             <>
               <Link to="/room" className="hidden min-h-11 items-center rounded-full px-3 text-sm text-ink/85 hover:text-gold-light sm:inline-flex">
@@ -49,7 +55,7 @@ export function SiteHeader({ isModerator = false }: { isModerator?: boolean }) {
               </button>
             </>
           ) : (
-            <Link to="/login" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm text-ink/85 hover:text-gold-light">
+            <Link to="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm text-ink/85 hover:text-gold-light">
               {t('nav.login')}
             </Link>
           )}

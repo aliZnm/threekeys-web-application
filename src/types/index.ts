@@ -61,3 +61,23 @@ export interface ModerationReport {
 /** Visual phases of the 3D chest. */
 export type ChestPhase = 'closed' | 'open' | 'seal' | 'vanished'
 export type ChestMood = 'normal' | 'glow' | 'solved' | 'dim'
+
+/** A treasure on the public wall, as the current viewer sees it. */
+export interface WallTreasureSummary {
+  id: string
+  recipient_name: string
+  chest_style: ChestStyle
+  created_at: string
+  /** This viewer's own progress ('unopened' when they never opened it). */
+  my_status: MessageStatus
+  my_attempts: number
+  is_mine: boolean
+  solved_count: number
+}
+
+export interface WallTreasure extends WallTreasureSummary {
+  message_body: string
+  clue: string | null
+  /** Only for the author, or a viewer who guessed correctly. */
+  revealed_name: string | null
+}

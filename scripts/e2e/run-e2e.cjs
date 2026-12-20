@@ -78,6 +78,7 @@ async function openChest(page, id) {
 
   // test database only: forget earlier runs' submissions so rate limits start fresh
   await db.query('delete from public.submission_log')
+  await db.query('delete from public.reports')
   const username = `sarah_${rnd}`
   const email = `${username}@example.test`
 

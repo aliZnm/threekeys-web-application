@@ -42,6 +42,12 @@ interface Props {
   /** Small note shown above the guess form (used by the demo). */
   guessHint?: ReactNode
   onStateChange?: (state: ExperienceState) => void
+  /** Big heading before the chest is opened (default: "Someone has a secret for you."). */
+  title?: string
+  /** Small heading on the parchment (default: "A secret from someone you know"). */
+  parchmentHeading?: string
+  /** Replaces the whole guessing section, e.g. a sign-in prompt or the author's view. */
+  guessOverride?: ReactNode
 }
 
 function Confetti() {
@@ -74,7 +80,7 @@ function Confetti() {
  * message + clue -> three-key guessing -> reveal or permanent burial.
  * All authoritative state comes from `engine` (the backend in production).
  */
-export function TreasureExperience({ treasure, engine, renderActions, guessHint, onStateChange }: Props) {
+export function TreasureExperience({ treasure, engine, renderActions, guessHint, onStateChange, title, parchmentHeading, guessOverride }: Props) {
   const { t, locale, keysText } = useI18n()
   const toast = useToast()
   const reduced = useReducedMotion()
@@ -166,7 +172,7 @@ export function TreasureExperience({ treasure, engine, renderActions, guessHint,
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6">
       {!showContent && (
-        <h1 className="pt-2 text-center font-display text-4xl font-semibold text-parchment sm:text-5xl">{t('open.someone')}</h1>
+        <h1 className="pt-2 text-center font-display text-4xl font-semibold text-parchment sm:text-5xl">{title ?? t('open.someone')}</h1>
       )}
 
       <div className="relative">
@@ -205,7 +211,7 @@ export function TreasureExperience({ treasure, engine, renderActions, guessHint,
           {/* the message: real, accessible HTML */}
           <article className="parchment relative mx-auto max-w-2xl rounded-[28px] px-6 py-8 sm:px-10 sm:py-10">
             <h2 ref={messageRef} tabIndex={-1} className="text-center font-display text-sm uppercase tracking-[0.2em] text-parchment-ink/70 outline-none rtl:tracking-normal">
-              {t('open.fromSomeone')}
+              {parchmentHeading ?? t('open.fromSomeone')}
             </h2>
             <p dir="auto" className="mt-5 whitespace-pre-wrap break-words text-center font-display text-2xl leading-snug text-parchment-ink sm:text-[1.7rem]">
               {treasure.message_body}
@@ -220,6 +226,9 @@ export function TreasureExperience({ treasure, engine, renderActions, guessHint,
             </p>
           </section>
 
+          {guessOverride ? (
+            <section className="panel relative mx-auto max-w-2xl px-5 py-8 sm:px-10">{guessOverride}</section>
+          ) : (
           <section className="panel relative mx-auto max-w-2xl px-5 py-8 sm:px-10" aria-labelledby="guess-title">
             <h2 id="guess-title" className="text-center text-3xl font-semibold text-gold-light sm:text-4xl">
               {solved ? t('open.correctTitle') : failed ? t('open.failedTitle') : t('open.guessTitle')}
@@ -258,6 +267,7 @@ export function TreasureExperience({ treasure, engine, renderActions, guessHint,
               </div>
             )}
           </section>
+          )}
 
           {renderActions?.({ status, attemptsRemaining: attempts, senderName })}
         </div>

@@ -1,4 +1,4 @@
-import { KeyRound, Link2, MousePointer2, ScrollText, Sparkles } from 'lucide-react'
+import { Castle, KeyRound, Link2, MousePointer2, ScrollText, Sparkles } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'
 import { ChestViewport } from '../components/ChestViewport'
@@ -121,10 +121,14 @@ export default function LandingPage() {
         <div className="relative z-10 text-center lg:-mt-24 lg:text-start">
           <p className="mx-auto max-w-xl text-lg leading-relaxed text-ink/85 lg:mx-0">{t('landing.description')}</p>
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <Link to={primaryTo} className="btn-gold">
+            <Link to="/wall" className="btn-gold">
+              <Castle className="h-5 w-5" aria-hidden />
+              {t('landing.wallCta')}
+            </Link>
+            <Link to={primaryTo} className="btn-ghost">
               {user && profile ? t('landing.primaryAuthed') : t('landing.primary')}
             </Link>
-            <Link to="/demo" className="btn-ghost">
+            <Link to="/demo" className="btn-quiet">
               {t('landing.secondary')}
             </Link>
           </div>
@@ -139,8 +143,8 @@ export default function LandingPage() {
         <h2 className="mt-5 text-4xl font-semibold text-parchment sm:text-5xl">{t('landing.ctaTitle')}</h2>
         <p className="mt-3 text-muted">{t('landing.ctaBody')}</p>
         <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
-          <Link to={primaryTo} className="btn-gold">{user && profile ? t('landing.primaryAuthed') : t('landing.primary')}</Link>
-          <Link to="/demo" className="btn-ghost">{t('landing.secondary')}</Link>
+          <Link to="/wall" className="btn-gold">{t('landing.wallCta')}</Link>
+          <Link to={primaryTo} className="btn-ghost">{user && profile ? t('landing.primaryAuthed') : t('landing.primary')}</Link>
         </div>
       </section>
     </>
