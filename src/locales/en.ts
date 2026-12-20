@@ -325,6 +325,7 @@ const en = {
     network: 'Network error. Check your connection and try again.',
     email_rate_limited: 'Too many emails were sent in a short time. Please wait a while and try again.',
     email_send_failed: 'We could not send the confirmation email. Please try again later.',
+    signup_disabled: 'New sign-ups are turned off right now.',
     signup_failed: 'Your account could not be created. Please try again later.',
     backend: 'The ThreeKeys backend is not configured yet. Add your Supabase keys to .env (see README).',
     invalid_credentials: 'Incorrect email or password.',
