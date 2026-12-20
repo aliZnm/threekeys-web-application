@@ -1,0 +1,212 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #0b0d17;
+  --color-night-2: #151827;
+  --color-plum: #211a38;
+  --color-gold: #d4af37;
+  --color-gold-light: #f4d98c;
+  --color-gold-deep: #9c7a1c;
+  --color-parchment: #f5e8ce;
+  --color-parchment-ink: #3b2a17;
+  --color-ink: #f5f5f5;
+  --color-muted: #9ca3af;
+  --color-danger: #e2795f;
+
+  --font-serif: 'Cormorant Garamond', 'Amiri', Georgia, serif;
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-glow: 0 0 0 1px rgb(212 175 55 / 0.35), 0 10px 40px -10px rgb(212 175 55 / 0.45);
+  --shadow-deep: 0 30px 60px -30px rgb(0 0 0 / 0.8);
+
+  --animate-twinkle: twinkle 6s ease-in-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-glow: glow 3.2s ease-in-out infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgb(212 175 55 / 0.25)); }
+    50% { filter: drop-shadow(0 0 16px rgb(244 217 140 / 0.55)); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Arabic gets its own type pairing: Amiri for display, IBM Plex Sans Arabic for UI. */
+:root:lang(ar) {
+  --font-serif: 'Amiri', 'Cormorant Garamond', serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-night text-ink font-sans antialiased;
+    min-height: 100dvh;
+    /* decorative effects (confetti, glows) must never create sideways scrolling */
+    overflow-x: clip;
+    background-image:
+      radial-gradient(1200px 600px at 50% -10%, rgb(33 26 56 / 0.85), transparent 70%),
+      radial-gradient(800px 500px at 85% 110%, rgb(33 26 56 / 0.5), transparent 70%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: 0.01em;
+  }
+  :lang(ar) h1, :lang(ar) h2, :lang(ar) h3 { letter-spacing: 0; }
+  ::selection { background: rgb(212 175 55 / 0.35); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  input, textarea, select { font: inherit; }
+}
+
+@layer components {
+  .btn, .btn-gold, .btn-ghost, .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-medium transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-50;
+    min-height: 48px;
+  }
+  .btn-gold {
+    @apply text-night;
+    background: linear-gradient(180deg, #f4d98c 0%, #d4af37 55%, #b8932a 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 8px 24px -8px rgb(212 175 55 / 0.65);
+  }
+  .btn-gold:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-gold:not(:disabled):active { transform: translateY(0); filter: brightness(0.96); }
+  .btn-ghost {
+    @apply text-gold-light border border-gold/40 hover:border-gold-light hover:bg-gold/10;
+  }
+  .btn-quiet {
+    @apply text-muted hover:text-ink px-4;
+  }
+  .field-label { @apply block text-sm font-medium text-ink/90 mb-1.5; }
+  .field {
+    @apply w-full rounded-xl border border-gold/20 bg-night/70 px-4 py-3 text-ink placeholder:text-muted/70 transition-colors;
+    min-height: 48px;
+  }
+  .field:focus { @apply border-gold-light outline-none; box-shadow: 0 0 0 3px rgb(212 175 55 / 0.18); }
+  .field[aria-invalid='true'] { @apply border-danger; }
+  .parchment {
+    color: var(--color-parchment-ink);
+    background-color: var(--color-parchment);
+    background-image:
+      radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.35), transparent 60%),
+      radial-gradient(90% 60% at 0% 100%, rgb(160 120 60 / 0.18), transparent 70%),
+      radial-gradient(90% 60% at 100% 100%, rgb(160 120 60 / 0.18), transparent 70%);
+    box-shadow: inset 0 0 40px rgb(140 100 40 / 0.25), 0 25px 50px -20px rgb(0 0 0 / 0.7);
+  }
+  .panel {
+    @apply rounded-3xl border border-gold/15 bg-night-2/80;
+    box-shadow: var(--shadow-deep);
+  }
+  .gold-text {
+    background: linear-gradient(180deg, #fff3c9 0%, #f4d98c 35%, #d4af37 70%, #a9851f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .divider-ornament {
+    @apply flex items-center gap-3 text-gold/60;
+  }
+  .divider-ornament::before, .divider-ornament::after {
+    content: '';
+    @apply h-px flex-1;
+    background: linear-gradient(90deg, transparent, rgb(212 175 55 / 0.5), transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Golden key states (KeyRow)
+   --------------------------------------------------------------------------- */
+.tk-key { transition: transform 0.3s ease, opacity 0.3s ease; filter: drop-shadow(0 4px 10px rgb(212 175 55 / 0.35)); }
+.tk-key-intact { animation: float 4.5s ease-in-out infinite; }
+.tk-key-intact:nth-child(2) { animation-delay: -1.5s; }
+.tk-key-intact:nth-child(3) { animation-delay: -3s; }
+.tk-key-broken { opacity: 0.28; filter: none; }
+.tk-key-half-a { clip-path: polygon(0 0, 55% 0, 48% 100%, 0 100%); }
+.tk-key-half-b { clip-path: polygon(55% 0, 100% 0, 100% 100%, 48% 100%); }
+.tk-key-broken .tk-key-half-a { transform: translate(-3px, 2px) rotate(-6deg); }
+.tk-key-broken .tk-key-half-b { transform: translate(4px, 3px) rotate(8deg); }
+.tk-key-breaking .tk-key-half-a { animation: tk-half-a 1s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+.tk-key-breaking .tk-key-half-b { animation: tk-half-b 1s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+@keyframes tk-half-a {
+  0% { transform: none; opacity: 1; }
+  20% { transform: translateX(-1px) rotate(-1deg); }
+  100% { transform: translate(-10px, 14px) rotate(-22deg); opacity: 0.28; filter: grayscale(1); }
+}
+@keyframes tk-half-b {
+  0% { transform: none; opacity: 1; }
+  20% { transform: translateX(1px) rotate(1deg); }
+  100% { transform: translate(12px, 18px) rotate(26deg); opacity: 0.28; filter: grayscale(1); }
+}
+.tk-spark {
+  position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 9999px;
+  background: #f4d98c; box-shadow: 0 0 8px #f4d98c;
+  animation: tk-spark 0.9s ease-out forwards;
+}
+@keyframes tk-spark {
+  from { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+}
+.tk-key-using { animation: tk-key-use 1s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+@keyframes tk-key-use {
+  0% { transform: none; }
+  40% { transform: translateY(-14px) rotate(-90deg) scale(1.1); }
+  100% { transform: translateY(-40px) rotate(-90deg) scale(0.6); opacity: 0; }
+}
+.tk-key-used { opacity: 0; }
+.tk-key-glow { filter: drop-shadow(0 0 12px #f4d98c); }
+
+/* Parchment fold (send flow) */
+.tk-fold { animation: tk-fold 0.9s cubic-bezier(0.6, 0, 0.3, 1) forwards; transform-origin: 50% 100%; }
+@keyframes tk-fold {
+  0% { transform: none; opacity: 1; }
+  45% { transform: perspective(900px) rotateX(70deg) scaleY(0.6); opacity: 1; }
+  100% { transform: perspective(900px) rotateX(85deg) translateY(160px) scale(0.2); opacity: 0; }
+}
+
+/* Celebration confetti (correct guess) */
+.tk-confetti { position: absolute; top: 40%; left: 50%; width: 7px; height: 12px; border-radius: 2px; animation: tk-confetti 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) forwards; }
+@keyframes tk-confetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+}
+.tk-reveal { animation: tk-reveal 0.9s cubic-bezier(0.2, 0.9, 0.2, 1.1) both; }
+@keyframes tk-reveal {
+  0% { opacity: 0; transform: perspective(800px) rotateY(-80deg) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+.tk-shake { animation: tk-shake 0.45s ease-in-out; }
+@keyframes tk-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}

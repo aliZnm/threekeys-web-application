@@ -1,0 +1,13 @@
+{
+  "name": "ThreeKeys",
+  "short_name": "ThreeKeys",
+  "description": "Three keys. One secret. Can you unlock it?",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0D17",
+  "theme_color": "#0B0D17",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

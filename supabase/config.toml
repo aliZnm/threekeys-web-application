@@ -1,0 +1,17 @@
+# Minimal Supabase CLI config. Run `supabase init` to generate the full file if
+# you use the local stack; these keys are the ones ThreeKeys depends on.
+project_id = "threekeys"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+
+# Anonymous senders have no Supabase session, and new publishable keys are not
+# JWTs, so the gateway must not require one. The function does its own checks.
+[functions.send-treasure]
+verify_jwt = false
