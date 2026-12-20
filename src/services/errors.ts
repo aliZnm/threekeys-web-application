@@ -31,8 +31,13 @@ export function toAppError(err: unknown): AppError {
   if (msg.includes('password should be') || msg.includes('weak')) return new AppError('weak_password')
   if (msg.includes('unable to validate email') || msg.includes('invalid format')) return new AppError('invalid_email')
   if (msg.includes('jwt expired') || msg.includes('refresh token')) return new AppError('session_expired')
+  if (msg.includes('over_email_send_rate_limit') || msg.includes('email rate limit')) return new AppError('email_rate_limited')
+  if (msg.includes('error sending') && msg.includes('email')) return new AppError('email_send_failed')
+  if (msg.includes('database error saving new user')) return new AppError('signup_failed')
   if (e?.name === 'TypeError' && msg.includes('fetch')) return new AppError('network')
   if (msg.includes('failed to fetch') || msg.includes('networkerror')) return new AppError('network')
+  // Unrecognised: keep the original details in the console for debugging.
+  console.error('[ThreeKeys] unexpected error', err)
   return new AppError('generic', e?.message)
 }
 
