@@ -16,7 +16,7 @@ interface I18nValue {
 const I18nContext = createContext<I18nValue | null>(null)
 
 function initialLocale(): Locale {
-  if (typeof window === 'undefined') return 'en'
+  if (typeof window === 'undefined') return 'ar'
   const param = new URLSearchParams(window.location.search).get('lang')
   let stored: string | null = null
   try {
@@ -31,7 +31,7 @@ function initialLocale(): Locale {
     if (param === 'ar' || param === 'en') return param
   }
   if (stored === 'ar' || stored === 'en') return stored
-  return navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : 'en'
+  return 'ar' // Arabic by default; English only when chosen or linked with ?lang=en
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
